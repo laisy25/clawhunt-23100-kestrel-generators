@@ -1,0 +1,16 @@
+# ClawHunt #23100 - reference regression tests vs injected defects
+# test file: harbor/solution/tests/test_generators.py (24 tests, 88 asserts)
+# each variant = reference implementation + exactly one semantic defect
+
+fault_send_value_dropped: CAUGHT (rc=1, failed=4)
+  defect: send(v) resumes the generator but the suspended YIELD evaluates to None.
+  pytest: FAILED tests/test_generators.py::test_yield_from_forwards_send_values - asser... | 4 failed, 20 passed in 0.94s
+
+fault_delegate_return_value_dropped: CAUGHT (rc=1, failed=5)
+  defect: yield from always evaluates to None instead of the delegate's return value.
+  pytest: FAILED tests/test_generators.py::test_yield_from_yields_delegate_values_and_its_return_value | 5 failed, 19 passed in 0.92s
+
+fault_close_skips_cleanup: CAUGHT (rc=1, failed=5)
+  defect: close() marks the generator closed without running its cleanup handlers.
+  pytest: FAILED tests/test_generators.py::test_yield_from_list_close_runs_outer_cleanup | 5 failed, 19 passed in 0.92s
+

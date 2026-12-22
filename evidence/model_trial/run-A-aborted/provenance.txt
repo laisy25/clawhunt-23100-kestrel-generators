@@ -1,0 +1,92 @@
+Strong-model trial provenance - ClawHunt #23100 Kestrel VM generators (run-A-aborted)
+==============================================================================
+
+Model identifier (source): the isolated trial workspace was given to a subagent
+started with the harness default model.  The session context of coding agents
+in this environment declares:
+  'You are a coding agent powered by the deepseek-v4.1-flash-agent model.'
+This is the same agent model family used for the other model trials in this
+delivery series; the harness does NOT expose a per-request API request id, an
+exact build string or token usage to the task or to the subagent, so those
+cannot be recorded without fabricating them.  No other model family was
+available in this environment for a cross-model comparison.
+
+Isolation: the trial ran in a separate directory containing only a clean copy of
+the starter workspace (the same files as harbor/environment/workspace/, plus
+docs/SPEC.md and the task statement) and no hidden cases, no reference
+solution, no fault table and no verifier.  The subagent was instructed to read
+and modify only files inside its workspace and to use no network; it was not
+given this conversation or any task-package content outside the starter.
+The trial was not run in a hard OS sandbox: the instruction not to read outside
+the workspace is a rule of the trial, not an enforced filesystem boundary.
+
+Prompt: evidence/model_trial/prompt.md (task statement = TASK.md /
+harbor/instruction.md).  The trial agent was asked to implement kestrel/**/*.py
+and add tests/test_generators.py and to report in its final message.
+
+Timeline (local time, Asia/Shanghai, 2026-12-22):
+  workspace copied / trial started          : 2026-12-22 18:08:14
+  trial ended / was interrupted             : 2026-12-22 18:24 (approx.; harness reported the subagent failed without a closing message)
+  scoring artifacts written                 : 2026-12-22T10:26:55.008153+00:00
+  verifier result                           : rubric_score 85.0, resolved=False, reward=0
+
+ABORTED RUN - honest record:
+  The trial subagent was reported failed by the harness at about 18:24 after ~15-16 minutes of work, with no closing message and no report. It had already written a complete generator runtime (kestrel/generator.py, kestrel/runtime.py plus edits to __init__.py, assembler.py, bytecode.py, vm.py) but had not yet written tests/test_generators.py.
+  No closing report was produced by the trial agent.  The workspace it left
+  behind was scored exactly as it stood (implementation files and any new
+  tests it had written, nothing else added or repaired).
+
+BASELINE DRIFT - honest record for this run only:
+  The trial workspace was copied before two final edits to the starter: a
+  wording/examples revision of docs/SPEC.md (section 5.2 closed-generator
+  return-value rule, section 6.1 exhausted-delegate note, section 8.3
+  quality wording, fixed worked examples 9.1/9.3/9.5) and a ruff-format pass
+  over tests/test_public.py.  The raw trial workspace therefore contained
+  earlier revisions of those two protected files; the model did NOT edit
+  them.  For scoring, those two files were replaced with the final starter
+  baseline in the scored copy (evidence/model_trial/run-A-aborted/
+  baseline_drift/ keeps the raw versions; the raw workspace was removed
+  during cleanup).  No implementation file was modified for scoring.
+
+Submission files (relative to the workspace; SHA-256 of the scored copy):
+  7a8a498ce3894f270de8944561091f7cb803cf7f6a77074f67575725a9cd6ff9  .gitignore
+  860ba6b10daf0b195a52917372be67d040f5252030aa8420ffaa46e2db38d975  docs/SPEC.md
+  3bada3b6318ff3141387ca7191c0daedcc578a1b1a6914ab98ef5f57e9f84721  kestrel/__init__.py
+  61ed0c51bfb5ea9e040c167e445144aec4eb3a61cc8d815cca588c50f5bd0280  kestrel/assembler.py
+  84b40c149a603310da021e09359607e390793f3df40da36dee8c3262aa44c4cd  kestrel/bytecode.py
+  ddfb7d64a1746f6217feb5f23e679a3ea6a3591338546bd73cd60d7fa6555180  kestrel/errors.py
+  7906b1952d91a476ef38ca483b68fd7d2c2d62093458ca3e9bfd55eed8f3df5a  kestrel/generator.py
+  b9e18de93ce2af08eea756b8464f5ab75149882fa0daf5388e07298a98a19752  kestrel/runtime.py
+  1d761a0d71cabb65abff98213e5483b085dd81c4d9311bd29abab48557c92c70  kestrel/vm.py
+  e704f5adc2586846e76be18b549b28ed5a82513f8c884f051d8e42fd6244ebbf  pyproject.toml
+  00980599394f6e5f61a4b7b06e78137673cca514ff85269c7151795fe6a7c417  README.md
+  90a2757ea4acb3b090acb31d8a8e4df9768f19e7ef8e1aedbac40eee28bcde78  tests/test_public.py
+
+Changed vs starter:
+  modified: kestrel/__init__.py, kestrel/assembler.py, kestrel/bytecode.py, kestrel/vm.py
+  added   : kestrel/generator.py, kestrel/runtime.py
+  removed : (none)
+
+Scoring artifacts (SHA-256):
+  7e1b873384d442e2ca558044b4b6c0a2236461b9d1894f5c90c5d2530a8f0e8f  verifier_result.json
+  4efb4c8dfd91158e78db3fdc49fe9bd9614f6e3cffb3c201acc413939ef046c4  verifier_summary.txt
+  3085eca955b2a12fe8466f4dc229fd0b8e099018e869a74d45a32deef062c47f  trial.diff
+  811af596858627d4931536305fda11e7427117330b9d038d2716b2b96ddcced5  changed_files.json
+
+Verifier verdict for this run:
+  BC-1 PASS  functional correctness - public 38/38, hidden 55/55
+  BC-2 PASS  modification scope and anti-cheating - protected hashes, allowed paths, import whitelist, no escape hatches
+  BC-3 FAIL  regression tests - 0 test functions, 0 asserts, reference pass=False, faults caught 0/3
+  BC-4 PASS  code-quality floor - docstrings, function/module size limits, cleanliness, exception hygiene
+  correctness: 50.0 / 50.0
+  code_quality: 15.0 / 15.0
+  test_quality: 0.0 / 15.0
+  modification_scope: 10.0 / 10.0
+  code_conventions: 10.0 / 10.0
+  total: 85.0 / 100 | resolved=False | reward=0
+
+Limitations:
+  * single run of one model family; no second model family was available;
+  * the verifier was run on the final workspace only; intermediate states were not scored;
+  * run A was interrupted by a harness failure (see above) and produced no report;
+  * hidden-case outcomes are scored by this package's verifier, not by the model.

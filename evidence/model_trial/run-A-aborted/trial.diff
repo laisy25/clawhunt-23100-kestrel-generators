@@ -1,0 +1,640 @@
+--- a/kestrel/__init__.py
++++ b/kestrel/__init__.py
+@@ -21,12 +21,14 @@
+     VelaException,
+     VMError,
+ )
++from .generator import Generator
+ from .vm import VM
+ 
+-__all__ = [
++__all__ = (
+     "VM",
+     "AssembleError",
+     "Function",
++    "Generator",
+     "GeneratorExit",
+     "GeneratorProtocolError",
+     "Instruction",
+@@ -35,4 +37,4 @@
+     "VMError",
+     "VelaException",
+     "assemble",
+-]
++)
+--- a/kestrel/assembler.py
++++ b/kestrel/assembler.py
+@@ -19,7 +19,6 @@
+ 
+ import re
+ from dataclasses import dataclass, field
+-from types import MappingProxyType
+ 
+ from .bytecode import Function, Instruction, Program
+ from .errors import AssembleError
+@@ -54,16 +53,14 @@
+ )
+ _SLOT_OPERAND = frozenset({"LOAD_LOCAL", "STORE_LOCAL"})
+ _JUMP_OPERAND = frozenset({"JMP", "JZ", "JNZ", "TRY"})
+-_STRING_ESCAPES = MappingProxyType(
+-    {
+-        "\\": "\\",
+-        "'": "'",
+-        '"': '"',
+-        "n": "\n",
+-        "t": "\t",
+-        "r": "\r",
+-        "0": "\0",
+-    }
++_STRING_ESCAPES = (
++    ("\\", "\\"),
++    ("'", "'"),
++    ('"', '"'),
++    ("n", "\n"),
++    ("t", "\t"),
++    ("r", "\r"),
++    ("0", "\0"),
+ )
+ 
+ 
+@@ -129,6 +126,14 @@
+     return tokens
+ 
+ 
++def _escape_text(escape: str) -> str | None:
++    """Return the replacement text for a string escape, or ``None`` if unsupported."""
++    for char, text in _STRING_ESCAPES:
++        if char == escape:
++            return text
++    return None
++
++
+ def _parse_string(token: str, line: int) -> str:
+     """Decode a single- or double-quoted string literal token."""
+     quote = token[0]
+@@ -148,9 +153,10 @@
+             raise AssembleError(f"line {line}: dangling escape in string literal")
+         escape = body[index]
+         index += 1
+-        if escape not in _STRING_ESCAPES:
++        replacement = _escape_text(escape)
++        if replacement is None:
+             raise AssembleError(f"line {line}: unsupported escape sequence \\{escape}")
+-        out.append(_STRING_ESCAPES[escape])
++        out.append(replacement)
+     return "".join(out)
+ 
+ 
+@@ -302,7 +308,9 @@
+         if head == ".func":
+             current = _start_function(tokens, line_number)
+             if any(draft.name == current.name for draft in drafts):
+-                raise AssembleError(f"line {line_number}: duplicate function name {current.name!r}")
++                raise AssembleError(
++                    f"line {line_number}: duplicate function name {current.name!r}"
++                )
+             drafts.append(current)
+             continue
+         if current is None:
+@@ -326,4 +334,4 @@
+     return Program(functions=functions)
+ 
+ 
+-__all__ = ["assemble"]
++__all__ = ("assemble",)
+--- a/kestrel/bytecode.py
++++ b/kestrel/bytecode.py
+@@ -41,4 +41,4 @@
+             raise TypeError("Program.functions must be a dict")
+ 
+ 
+-__all__ = ["Function", "Instruction", "Program"]
++__all__ = ("Function", "Instruction", "Program")
+--- a/kestrel/vm.py
++++ b/kestrel/vm.py
+@@ -1,44 +1,24 @@
+ """Stack-based execution engine for Kestrel bytecode.
+ 
+-The VM runs one explicit frame per function activation.  Each instruction has
+-a documented stack effect in ``docs/SPEC.md`` section 3; exceptions are
+-unwound through per-frame ``TRY`` handler records.  User-level exceptions
+-(``VelaException`` and subclasses) may be caught by ``TRY``; internal errors
+-(``VMError``, ``GeneratorProtocolError``) are never catchable.
++The VM runs one explicit frame per function or generator activation.  Each
++instruction has a documented stack effect in ``docs/SPEC.md`` section 4;
++exceptions are unwound through per-frame ``TRY`` handler records.  User-level
++exceptions (``VelaException`` and subclasses) may be caught by ``TRY``;
++internal errors (``VMError``, ``GeneratorProtocolError``) are never catchable.
++Generator frames are suspended and resumed by the runtime in
++``kestrel.generator``.
+ """
+ 
+ from __future__ import annotations
+ 
+-from collections.abc import Sequence
+-from dataclasses import dataclass, field
+-from types import MappingProxyType
++from collections.abc import Callable, Sequence
+ 
+ from .bytecode import Function, Instruction, Program
+ from .errors import VelaException, VMError
++from .generator import Generator, begin_yield_from
++from .runtime import _Frame, _ResumeAction, _Return, _Yield
+ 
+ MAX_CALL_DEPTH = 256
+-
+-
+-class _Return(BaseException):
+-    """Internal control-flow signal used to unwind one function call."""
+-
+-    __slots__ = ("value",)
+-
+-    def __init__(self, value: object) -> None:
+-        super().__init__()
+-        self.value = value
+-
+-
+-@dataclass
+-class _Frame:
+-    """Mutable execution state of one function activation."""
+-
+-    function: Function
+-    locals: list[object]
+-    stack: list[object] = field(default_factory=list)
+-    pc: int = 0
+-    handlers: list[tuple[int, int]] = field(default_factory=list)
+-    active_exc: BaseException | None = None
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -312,15 +292,23 @@
+ 
+ 
+ def _op_yield(vm: VM, frame: _Frame, insn: Instruction) -> None:
+-    raise VMError("YIELD is only valid inside a generator function")
++    if not frame.function.is_generator:
++        raise VMError("YIELD is only valid inside a generator function")
++    value = _pop(frame, "YIELD")
++    frame.suspension = "yield"
++    raise _Yield(value)
+ 
+ 
+ def _op_yield_from(vm: VM, frame: _Frame, insn: Instruction) -> None:
+-    raise VMError("YIELD_FROM is only valid inside a generator function")
+-
+-
+-_DISPATCH = MappingProxyType(
+-    {
++    if not frame.function.is_generator:
++        raise VMError("YIELD_FROM is only valid inside a generator function")
++    target = _pop(frame, "YIELD_FROM")
++    begin_yield_from(frame, target)
++
++
++def _dispatch_table() -> dict[str, Callable[[VM, _Frame, Instruction], None]]:
++    """Build the mnemonic-to-handler lookup table for a VM instance."""
++    return {
+         "POP": _op_pop,
+         "DUP": _op_dup,
+         "CONST": _op_const,
+@@ -351,7 +339,6 @@
+         "YIELD": _op_yield,
+         "YIELD_FROM": _op_yield_from,
+     }
+-)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -364,14 +351,15 @@
+ 
+     ``vm.call(name, args)`` runs a top-level Kestrel function.  Regular
+     functions return their result; generator functions (functions that contain
+-    ``YIELD`` or ``YIELD_FROM``) return a generator object once the generator
+-    runtime is implemented.
++    ``YIELD`` or ``YIELD_FROM``) return a fresh generator object in the
++    ``created`` state without running its body.
+     """
+ 
+     def __init__(self, program: Program) -> None:
+         if not isinstance(program, Program):
+             raise TypeError("VM expects a Program instance")
+         self.program = program
++        self._handlers = _dispatch_table()
+         self._depth = 0
+ 
+     def call(self, name: str, args: Sequence[object] = ()) -> object:
+@@ -395,12 +383,9 @@
+             return self._make_generator(function, arg_list)
+         return self._invoke(function, arg_list)
+ 
+-    def _make_generator(self, function: Function, args: list[object]) -> object:
+-        """Create a generator object for a generator function (not implemented)."""
+-        raise VMError(
+-            f"function {function.name!r} is a generator, but this VM build "
+-            "does not implement generator functions"
+-        )
++    def _make_generator(self, function: Function, args: list[object]) -> Generator:
++        """Create a generator object for a generator function without running it."""
++        return Generator(self._execute, function, args)
+ 
+     def _invoke(self, function: Function, args: list[object]) -> object:
+         """Execute a regular function in a fresh frame."""
+@@ -414,18 +399,26 @@
+         finally:
+             self._depth -= 1
+ 
+-    def _execute(self, frame: _Frame) -> object:
+-        """Run ``frame`` until it returns; suspends and exceptions propagate."""
++    def _execute(self, frame: _Frame, resume: _ResumeAction | None = None) -> object:
++        """Run ``frame`` until it returns, suspends at ``YIELD`` or raises.
++
++        ``resume`` delivers the pending ``send``/``throw``/``close`` operation
++        at the frame's suspension point before the next instruction executes.
++        """
+         code = frame.function.code
+         while True:
+-            if frame.pc >= len(code):
+-                raise VMError("instruction pointer ran past the end of the function")
+-            insn = code[frame.pc]
+-            frame.pc += 1
+-            handler = _DISPATCH.get(insn.op)
+-            if handler is None:
+-                raise VMError(f"unknown opcode {insn.op!r}")
+             try:
++                if resume is not None:
++                    action = resume
++                    resume = None
++                    action.apply(frame)
++                if frame.pc >= len(code):
++                    raise VMError("instruction pointer ran past the end of the function")
++                insn = code[frame.pc]
++                frame.pc += 1
++                handler = self._handlers.get(insn.op)
++                if handler is None:
++                    raise VMError(f"unknown opcode {insn.op!r}")
+                 handler(self, frame, insn)
+             except _Return as result:
+                 return result.value
+@@ -434,4 +427,4 @@
+                     raise
+ 
+ 
+-__all__ = ["MAX_CALL_DEPTH", "VM"]
++__all__ = ("MAX_CALL_DEPTH", "VM")
+--- /dev/null
++++ b/kestrel/generator.py
+@@ -0,0 +1,294 @@
++"""Generator objects, the resume protocol and ``YIELD_FROM`` delegation.
++
++A generator object wraps one suspended Kestrel activation (a ``_Frame``) and
++implements the Python generator protocol.  ``YIELD`` suspends the frame by
++raising ``_Yield``; resume operations are delivered back into the frame by
++``_Resume`` objects, which also forward through ``YIELD_FROM`` delegates.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Callable
++
++from .bytecode import Function
++from .errors import GeneratorExit, GeneratorProtocolError, VelaException, VMError
++from .runtime import _Frame, _ResumeAction, _Yield
++
++__all__ = ("Generator", "begin_yield_from")
++
++_FrameRunner = Callable[[_Frame, _ResumeAction | None], object]
++
++
++class Generator:
++    """A lazy Kestrel generator object.
++
++    Generators are created by calling a generator function (from bytecode
++    ``CALL`` or ``VM.call``) and follow the Python generator protocol:
++    ``iter``/``next``/``send``/``throw``/``close``.  The body starts on the
++    first resume and every suspension preserves the frame's locals, operand
++    stack, handler stack and instruction pointer.
++    """
++
++    def __init__(self, runner: _FrameRunner, function: Function, args: list[object]) -> None:
++        """Create a generator in the ``created`` state without running its body."""
++        self._runner = runner
++        self._frame = _Frame(
++            function=function,
++            locals=list(args) + [None] * (function.nlocals - len(args)),
++        )
++        self._state = "created"
++
++    def __iter__(self) -> Generator:
++        """Return this generator object; generators are their own iterators."""
++        return self
++
++    def __next__(self) -> object:
++        """Resume with ``None`` and return the next yielded value."""
++        return self.send(None)
++
++    def send(self, value: object = None) -> object:
++        """Resume the generator, making ``value`` the result of its suspension.
++
++        Returns the next yielded value.  Raises ``StopIteration`` when the body
++        completes: the completing call carries the ``RETURN`` value, while any
++        later resume on the closed generator raises ``StopIteration(None)``.
++        Sending a non-``None`` value into a just-started generator raises
++        ``TypeError``; resuming a running generator raises
++        ``GeneratorProtocolError``.
++        """
++        if self._state == "running":
++            raise GeneratorProtocolError("cannot send into a running generator")
++        if self._state == "closed":
++            raise StopIteration(None)
++        if self._state == "created":
++            if value is not None:
++                raise TypeError("can't send non-None value to a just-started generator")
++            return self._drive(None, closing=False)
++        return self._drive(_Resume("send", value), closing=False)
++
++    def throw(self, exc: object) -> object:
++        """Deliver ``exc`` at the suspension point and return the next yielded value.
++
++        ``exc`` must be a ``VelaException`` instance (``GeneratorExit``
++        included); any other value raises ``TypeError`` without changing the
++        state.  Throwing into a closed generator re-raises ``exc`` unchanged,
++        while throwing into a created generator closes it without running the
++        body.
++        """
++        if not isinstance(exc, VelaException):
++            raise TypeError("throw() expects a VelaException instance")
++        if self._state == "running":
++            raise GeneratorProtocolError("cannot throw into a running generator")
++        if self._state == "closed":
++            raise exc
++        if self._state == "created":
++            self._state = "closed"
++            raise exc
++        return self._drive(_Resume("throw", exc), closing=False)
++
++    def close(self) -> None:
++        """Shut the generator down by raising ``GeneratorExit`` at its suspension.
++
++        A created or already closed generator is closed without running any
++        body code.  For a suspended generator its ``TRY`` handlers run; a
++        handler that yields instead of finishing is rejected with
++        ``GeneratorProtocolError``.
++        """
++        if self._state == "running":
++            raise GeneratorProtocolError("cannot close a running generator")
++        if self._state == "closed":
++            return None
++        if self._state == "created":
++            self._state = "closed"
++            return None
++        self._drive(_Resume("close", None), closing=True)
++        return None
++
++    def _is_running(self) -> bool:
++        """Return whether the generator is currently executing."""
++        return self._state == "running"
++
++    def _drive(self, resume: _ResumeAction | None, closing: bool) -> object:
++        """Run the body from its current suspension until it yields or ends."""
++        self._state = "running"
++        try:
++            result = self._runner(self._frame, resume)
++        except _Yield as suspension:
++            return self._handle_yield(suspension.value, closing)
++        except VelaException as exc:
++            self._state = "closed"
++            if closing and isinstance(exc, GeneratorExit):
++                return None
++            raise
++        except BaseException:
++            self._state = "closed"
++            raise
++        self._state = "closed"
++        if closing:
++            return None
++        raise StopIteration(result)
++
++    def _handle_yield(self, value: object, closing: bool) -> object:
++        """Record a suspension, or reject a yield that happened during ``close``."""
++        if closing:
++            self._state = "closed"
++            raise GeneratorProtocolError("generator ignored GeneratorExit")
++        self._state = "suspended"
++        return value
++
++
++class _Resume:
++    """One pending ``send``/``throw``/``close`` operation for a suspended frame."""
++
++    __slots__ = ("kind", "value")
++
++    def __init__(self, kind: str, value: object) -> None:
++        """Store the operation ``kind`` and its ``value``."""
++        self.kind = kind
++        self.value = value
++
++    def apply(self, frame: _Frame) -> None:
++        """Deliver this operation at ``frame``'s current suspension point."""
++        suspension = frame.suspension
++        if suspension == "yield":
++            self._apply_to_yield(frame)
++        elif suspension == "generator":
++            self._apply_to_generator(frame)
++        elif suspension == "list":
++            self._apply_to_list(frame)
++        else:
++            raise VMError("generator is not suspended at a resumable point")
++
++    def _pending_exception(self) -> BaseException:
++        """Return the exception carried by a ``throw`` operation."""
++        exc = self.value
++        if isinstance(exc, BaseException):
++            return exc
++        raise VMError("pending throw operation does not carry an exception")
++
++    def _apply_to_yield(self, frame: _Frame) -> None:
++        """Resume a frame suspended at ``YIELD``."""
++        frame.suspension = None
++        if self.kind == "send":
++            frame.stack.append(self.value)
++        elif self.kind == "throw":
++            raise self._pending_exception()
++        else:
++            raise GeneratorExit()
++
++    def _apply_to_generator(self, frame: _Frame) -> None:
++        """Forward the operation to the generator named by ``YIELD_FROM``."""
++        delegate = frame.delegate
++        if not isinstance(delegate, Generator):
++            raise VMError("corrupt generator delegation state")
++        if self.kind == "close":
++            self._forward_close(frame, delegate)
++        else:
++            self._forward_resume(frame, delegate)
++
++    def _forward_resume(self, frame: _Frame, delegate: Generator) -> None:
++        """Forward ``send`` or ``throw`` to ``delegate`` and mirror its outcome."""
++        try:
++            if self.kind == "send":
++                yielded = delegate.send(self.value)
++            else:
++                yielded = delegate.throw(self.value)
++        except StopIteration as stop:
++            _end_delegation(frame)
++            frame.stack.append(stop.value)
++            return
++        except BaseException:
++            _end_delegation(frame)
++            raise
++        raise _Yield(yielded)
++
++    def _forward_close(self, frame: _Frame, delegate: Generator) -> None:
++        """Close ``delegate`` and then deliver ``GeneratorExit`` to the outer frame."""
++        try:
++            delegate.close()
++        except BaseException:
++            _end_delegation(frame)
++            raise
++        _end_delegation(frame)
++        raise GeneratorExit()
++
++    def _apply_to_list(self, frame: _Frame) -> None:
++        """Handle ``send``/``throw``/``close`` while delegating to a list snapshot."""
++        if self.kind == "send":
++            self._advance_list(frame)
++            return
++        _end_delegation(frame)
++        if self.kind == "throw":
++            raise self._pending_exception()
++        raise GeneratorExit()
++
++    def _advance_list(self, frame: _Frame) -> None:
++        """Take one step through a list snapshot delegated by ``YIELD_FROM``."""
++        if self.value is not None:
++            _end_delegation(frame)
++            raise GeneratorProtocolError(
++                "YIELD_FROM: cannot send a non-None value while delegating to a list"
++            )
++        snapshot = frame.delegate
++        if not isinstance(snapshot, list):
++            raise VMError("corrupt list delegation state")
++        index = frame.delegate_index
++        if index < len(snapshot):
++            frame.delegate_index = index + 1
++            raise _Yield(snapshot[index])
++        _end_delegation(frame)
++        frame.stack.append(None)
++
++
++def _end_delegation(frame: _Frame) -> None:
++    """Clear the frame's active ``YIELD_FROM`` delegation state."""
++    frame.suspension = None
++    frame.delegate = None
++    frame.delegate_index = 0
++
++
++def begin_yield_from(frame: _Frame, target: object) -> None:
++    """Execute a ``YIELD_FROM`` instruction against ``target``.
++
++    ``target`` must be a generator object or a list; any other value raises
++    ``VMError``.  The function returns immediately with the delegation result
++    pushed onto ``frame`` when the target completes at once, or raises
++    ``_Yield`` to suspend the frame while delegating.
++    """
++    if isinstance(target, Generator):
++        _begin_generator_delegation(frame, target)
++    elif isinstance(target, list):
++        _begin_list_delegation(frame, target)
++    else:
++        raise VMError("YIELD_FROM expects a generator or a list")
++
++
++def _begin_generator_delegation(frame: _Frame, delegate: Generator) -> None:
++    """Start delegating to ``delegate``, suspending the frame if it yields."""
++    if delegate._is_running():
++        raise GeneratorProtocolError("YIELD_FROM: cannot delegate to a running generator")
++    frame.suspension = "generator"
++    frame.delegate = delegate
++    frame.delegate_index = 0
++    try:
++        yielded = delegate.send(None)
++    except StopIteration as stop:
++        _end_delegation(frame)
++        frame.stack.append(stop.value)
++        return
++    except BaseException:
++        _end_delegation(frame)
++        raise
++    raise _Yield(yielded)
++
++
++def _begin_list_delegation(frame: _Frame, target: list[object]) -> None:
++    """Yield a snapshot of ``target``'s elements, starting with the first one."""
++    snapshot = list(target)
++    if not snapshot:
++        frame.stack.append(None)
++        return
++    frame.suspension = "list"
++    frame.delegate = snapshot
++    frame.delegate_index = 1
++    raise _Yield(snapshot[0])
+--- /dev/null
++++ b/kestrel/runtime.py
+@@ -0,0 +1,57 @@
++"""Shared execution state for Kestrel frames and non-local control flow.
++
++Ordinary function calls and suspended generator activations are both described
++by a mutable ``_Frame``.  Function returns and generator suspensions travel as
++private ``BaseException`` subclasses that the VM unwinds itself; Kestrel
++``TRY`` handlers only ever see ``VelaException`` subclasses.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from typing import Protocol
++
++from .bytecode import Function
++
++
++class _Return(BaseException):
++    """Internal control-flow signal used to unwind one function call."""
++
++    __slots__ = ("value",)
++
++    def __init__(self, value: object) -> None:
++        super().__init__()
++        self.value = value
++
++
++class _Yield(BaseException):
++    """Internal control-flow signal used to suspend a generator frame."""
++
++    __slots__ = ("value",)
++
++    def __init__(self, value: object) -> None:
++        super().__init__()
++        self.value = value
++
++
++class _ResumeAction(Protocol):
++    """A pending resume operation (``send``/``throw``/``close``) for a frame."""
++
++    def apply(self, frame: _Frame) -> None:
++        """Deliver this operation at the frame's current suspension point."""
++        ...
++
++
++@dataclass
++class _Frame:
++    """Mutable execution state of one function or generator activation."""
++
++    function: Function
++    locals: list[object]
++    stack: list[object] = field(default_factory=list)
++    pc: int = 0
++    handlers: list[tuple[int, int]] = field(default_factory=list)
++    active_exc: BaseException | None = None
++    suspension: str | None = None
++    delegate: object | None = None
++    delegate_index: int = 0

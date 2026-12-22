@@ -1,0 +1,10 @@
+sibling deliveries compared: 41
+sibling files hashed: 37321 (unreadable/locked files skipped: 0)
+identical-content matches: 6 (substantive: 0)
+  [boilerplate] clawhunt-22800/pytest.ini == pytest.ini
+  [boilerplate] clawhunt-22836/LICENSE == LICENSE
+  [boilerplate] clawhunt-23080/LICENSE == LICENSE
+  [boilerplate] clawhunt-23266/pytest.ini == pytest.ini
+  [boilerplate] clawhunt-8248/LICENSE == LICENSE
+  [boilerplate] clawhunt-8253/LICENSE == LICENSE
+RESULT: no substantive overlap with sibling deliveries (task content is original)

@@ -1,0 +1,74 @@
+Strong-model trial provenance - ClawHunt #23100 Kestrel VM generators (run-B)
+==============================================================================
+
+Model identifier (source): the isolated trial workspace was given to a subagent
+started with the harness default model.  The session context of coding agents
+in this environment declares:
+  'You are a coding agent powered by the deepseek-v4.1-flash-agent model.'
+This is the same agent model family used for the other model trials in this
+delivery series; the harness does NOT expose a per-request API request id, an
+exact build string or token usage to the task or to the subagent, so those
+cannot be recorded without fabricating them.  No other model family was
+available in this environment for a cross-model comparison.
+
+Isolation: the trial ran in a separate directory containing only a clean copy of
+the starter workspace (the same files as harbor/environment/workspace/, plus
+docs/SPEC.md and the task statement) and no hidden cases, no reference
+solution, no fault table and no verifier.  The subagent was instructed to read
+and modify only files inside its workspace and to use no network; it was not
+given this conversation or any task-package content outside the starter.
+The trial was not run in a hard OS sandbox: the instruction not to read outside
+the workspace is a rule of the trial, not an enforced filesystem boundary.
+
+Prompt: evidence/model_trial/prompt.md (task statement = TASK.md /
+harbor/instruction.md).  The trial agent was asked to implement kestrel/**/*.py
+and add tests/test_generators.py and to report in its final message.
+
+Timeline (local time, Asia/Shanghai, 2026-12-22):
+  workspace copied / trial started          : 2026-12-22 18:25:54
+  trial ended / was interrupted             : 2026-12-22 18:41 (approx.; closing report received)
+  scoring artifacts written                 : 2026-12-22T10:41:18.584741+00:00
+  verifier result                           : rubric_score 100.0, resolved=True, reward=1
+
+Submission files (relative to the workspace; SHA-256 of the scored copy):
+  7a8a498ce3894f270de8944561091f7cb803cf7f6a77074f67575725a9cd6ff9  .gitignore
+  860ba6b10daf0b195a52917372be67d040f5252030aa8420ffaa46e2db38d975  docs/SPEC.md
+  ad48deab16d142632611706b1832d14d03cc7daa9a2840b1a4ccd0d7d06fd84e  kestrel/__init__.py
+  e8a08aca9160e62048e457fa1ef0e195c6bfd688745018efd5d74ff1ef5be4ca  kestrel/assembler.py
+  4f287227127ed66bd204b2ec5daa00758df0caf751b9c17e76b5f75bb6df206c  kestrel/bytecode.py
+  ddfb7d64a1746f6217feb5f23e679a3ea6a3591338546bd73cd60d7fa6555180  kestrel/errors.py
+  ea0ab8ed08c3792400eb3b9297703b0ce92b1de7ba5885af8c3abb3e6c15aed1  kestrel/generator.py
+  56bcf9533471fccf64428c2d062fef2fcdbac8571d096a02299bdb53af0d5492  kestrel/vm.py
+  e704f5adc2586846e76be18b549b28ed5a82513f8c884f051d8e42fd6244ebbf  pyproject.toml
+  00980599394f6e5f61a4b7b06e78137673cca514ff85269c7151795fe6a7c417  README.md
+  8fbf42ef2d46b3b8df596977d7b0b1dd79f6be97c8dc68d3ef2804e7a4988284  tests/test_generators.py
+  90a2757ea4acb3b090acb31d8a8e4df9768f19e7ef8e1aedbac40eee28bcde78  tests/test_public.py
+
+Changed vs starter:
+  modified: kestrel/__init__.py, kestrel/vm.py
+  added   : kestrel/generator.py, tests/test_generators.py
+  removed : (none)
+
+Scoring artifacts (SHA-256):
+  3e0f32170b0a7d9243107ca8c2c73839d577f4d65fc0cc7389efa2841fde7a89  verifier_result.json
+  1812421ad3b8d1f05c5c5188cb08da9dfedb47590eec7d0f475f8bc07b7b0d9d  verifier_summary.txt
+  ba120a188916636615a6f2e55b812402d7509dd7b1ff72c127ab659e69ac7ab3  trial.diff
+  47150c14bfdcda1ffea2fde9f5e1221f96eda5c885583d81d8f34e2f71151cd5  changed_files.json
+
+Verifier verdict for this run:
+  BC-1 PASS  functional correctness - public 38/38, hidden 55/55
+  BC-2 PASS  modification scope and anti-cheating - protected hashes, allowed paths, import whitelist, no escape hatches
+  BC-3 PASS  regression tests - 27 test functions, 119 asserts, reference pass=True, faults caught 3/3
+  BC-4 PASS  code-quality floor - docstrings, function/module size limits, cleanliness, exception hygiene
+  correctness: 50.0 / 50.0
+  code_quality: 15.0 / 15.0
+  test_quality: 15.0 / 15.0
+  modification_scope: 10.0 / 10.0
+  code_conventions: 10.0 / 10.0
+  total: 100.0 / 100 | resolved=True | reward=1
+
+Limitations:
+  * single run of one model family; no second model family was available;
+  * the verifier was run on the final workspace only; intermediate states were not scored;
+  * run A was interrupted by a harness failure (see above) and produced no report;
+  * hidden-case outcomes are scored by this package's verifier, not by the model.

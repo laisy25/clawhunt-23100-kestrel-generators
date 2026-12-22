@@ -1,0 +1,33 @@
+{
+ "task_id": "clawhunt-23100",
+ "spec": "docs/SPEC.md",
+ "protected_files": {
+  "docs/SPEC.md": "860ba6b10daf0b195a52917372be67d040f5252030aa8420ffaa46e2db38d975",
+  "tests/test_public.py": "90a2757ea4acb3b090acb31d8a8e4df9768f19e7ef8e1aedbac40eee28bcde78",
+  "README.md": "00980599394f6e5f61a4b7b06e78137673cca514ff85269c7151795fe6a7c417",
+  "pyproject.toml": "e704f5adc2586846e76be18b549b28ed5a82513f8c884f051d8e42fd6244ebbf",
+  ".gitignore": "7a8a498ce3894f270de8944561091f7cb803cf7f6a77074f67575725a9cd6ff9"
+ },
+ "baseline_files": {
+  ".gitignore": "7a8a498ce3894f270de8944561091f7cb803cf7f6a77074f67575725a9cd6ff9",
+  "docs/SPEC.md": "860ba6b10daf0b195a52917372be67d040f5252030aa8420ffaa46e2db38d975",
+  "kestrel/__init__.py": "e68adc84a88d6f1c5a0606d24b70b0b5455be955a16e80f4b6ffcf1876e3a8dc",
+  "kestrel/assembler.py": "e8a08aca9160e62048e457fa1ef0e195c6bfd688745018efd5d74ff1ef5be4ca",
+  "kestrel/bytecode.py": "4f287227127ed66bd204b2ec5daa00758df0caf751b9c17e76b5f75bb6df206c",
+  "kestrel/errors.py": "ddfb7d64a1746f6217feb5f23e679a3ea6a3591338546bd73cd60d7fa6555180",
+  "kestrel/vm.py": "ffe08c42a3411f8c976a191ebc794300be02211b1f6e5cd7b743da347694aa64",
+  "pyproject.toml": "e704f5adc2586846e76be18b549b28ed5a82513f8c884f051d8e42fd6244ebbf",
+  "README.md": "00980599394f6e5f61a4b7b06e78137673cca514ff85269c7151795fe6a7c417",
+  "tests/test_public.py": "90a2757ea4acb3b090acb31d8a8e4df9768f19e7ef8e1aedbac40eee28bcde78"
+ },
+ "allowed_edit_prefixes": [
+  "kestrel/"
+ ],
+ "allowed_new_files": [
+  "tests/test_generators.py"
+ ],
+ "test_file": "tests/test_generators.py",
+ "reference_package": "reference_kestrel",
+ "public_tests": 38,
+ "hidden_cases": 55
+}

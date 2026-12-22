@@ -1,0 +1,15 @@
+{
+ "label": "run-A-aborted",
+ "scored_at": "2026-12-22T18:26:54",
+ "modified": [
+  "kestrel/__init__.py",
+  "kestrel/assembler.py",
+  "kestrel/bytecode.py",
+  "kestrel/vm.py"
+ ],
+ "added": [
+  "kestrel/generator.py",
+  "kestrel/runtime.py"
+ ],
+ "removed": []
+}

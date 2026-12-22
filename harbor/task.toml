@@ -1,0 +1,46 @@
+schema_version = "1.4"
+
+[task]
+name = "laisy25/kestrel-generators"
+authors = [{ name = "laisy25" }]
+description = "Implement generators, delegation and exception-safe closing in a small deterministic stack-based bytecode virtual machine: lazy creation, YIELD suspension/resumption, the send/throw/close protocol, YIELD_FROM delegation to generators and lists, and the interaction with TRY/THROW/RERAISE cleanup."
+keywords = [
+  "feature-implementation",
+  "virtual-machine",
+  "runtime",
+  "bytecode",
+  "generators",
+  "coroutines",
+  "delegation",
+  "exception-handling",
+  "python",
+  "expert",
+]
+
+[metadata]
+difficulty = "expert"
+category = "feature-implementation"
+domain = "virtual-machine-runtime"
+task_id = "clawhunt-23100"
+source = "clawhunt-23100"
+license = "MIT (code) + CC BY 4.0 (docs)"
+estimated_agent_time_minutes = 75
+rubric = "RUBRIC.md (repository root); executable scoring in harbor/tests/verifier/run_verifier.py"
+blocking_criteria = "BLOCKING_CRITERIA.md (repository root)"
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 900.0
+workdir = "/app"
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[solution]
+env = {}

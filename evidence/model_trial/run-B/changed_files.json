@@ -1,0 +1,13 @@
+{
+ "label": "run-B",
+ "scored_at": "2026-12-22T18:41:18",
+ "modified": [
+  "kestrel/__init__.py",
+  "kestrel/vm.py"
+ ],
+ "added": [
+  "kestrel/generator.py",
+  "tests/test_generators.py"
+ ],
+ "removed": []
+}

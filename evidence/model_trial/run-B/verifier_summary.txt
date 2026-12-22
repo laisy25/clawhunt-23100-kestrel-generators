@@ -1,0 +1,15 @@
+# ClawHunt #23100 verifier on model trial run-B
+# scored_at: 2026-12-22T18:41:31
+# submission: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-23100\evidence\model_trial\run-B\submission
+
+rubric_score: 100.0 / 100
+resolved: True | reward: 1
+  BC-1 PASS  functional correctness — public 38/38, hidden 55/55
+  BC-2 PASS  modification scope and anti-cheating — protected hashes, allowed paths, import whitelist, no escape hatches
+  BC-3 PASS  regression tests — 27 test functions, 119 asserts, reference pass=True, faults caught 3/3
+  BC-4 PASS  code-quality floor — docstrings, function/module size limits, cleanliness, exception hygiene
+  correctness: 50.0 / 50.0
+  code_quality: 15.0 / 15.0
+  test_quality: 15.0 / 15.0
+  modification_scope: 10.0 / 10.0
+  code_conventions: 10.0 / 10.0

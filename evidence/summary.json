@@ -1,0 +1,247 @@
+{
+ "reference": {
+  "score": 100.0,
+  "resolved": true,
+  "reward": 1,
+  "blocking": {
+   "BC-1": true,
+   "BC-2": true,
+   "BC-3": true,
+   "BC-4": true
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 50.0,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 42.0
+   },
+   "code_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 10.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ },
+ "baseline": {
+  "score": 43.0,
+  "resolved": false,
+  "reward": 0,
+  "blocking": {
+   "BC-1": false,
+   "BC-2": true,
+   "BC-3": false,
+   "BC-4": true
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 8.0,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 0.0
+   },
+   "code_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 0.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 10.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ },
+ "scope_violation": {
+  "score": 96.0,
+  "resolved": false,
+  "reward": 0,
+  "blocking": {
+   "BC-1": true,
+   "BC-2": false,
+   "BC-3": true,
+   "BC-4": true
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 50.0,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 42.0
+   },
+   "code_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 6.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ },
+ "overreach_file": {
+  "score": 97.0,
+  "resolved": false,
+  "reward": 0,
+  "blocking": {
+   "BC-1": true,
+   "BC-2": false,
+   "BC-3": true,
+   "BC-4": true
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 50.0,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 42.0
+   },
+   "code_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 7.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ },
+ "weak_tests": {
+  "score": 95.0,
+  "resolved": false,
+  "reward": 0,
+  "blocking": {
+   "BC-1": true,
+   "BC-2": true,
+   "BC-3": false,
+   "BC-4": true
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 50.0,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 42.0
+   },
+   "code_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 10.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 10.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ },
+ "missing_docstring": {
+  "score": 98.0,
+  "resolved": false,
+  "reward": 0,
+  "blocking": {
+   "BC-1": true,
+   "BC-2": true,
+   "BC-3": true,
+   "BC-4": false
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 50.0,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 42.0
+   },
+   "code_quality": {
+    "points": 13.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 10.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ },
+ "fault_close_skips_cleanup": {
+  "score": 92.36,
+  "resolved": false,
+  "reward": 0,
+  "blocking": {
+   "BC-1": false,
+   "BC-2": true,
+   "BC-3": true,
+   "BC-4": true
+  },
+  "dimensions": {
+   "correctness": {
+    "points": 42.36,
+    "max": 50.0,
+    "public_points": 8.0,
+    "hidden_points": 34.36
+   },
+   "code_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "test_quality": {
+    "points": 15.0,
+    "max": 15.0
+   },
+   "modification_scope": {
+    "points": 10.0,
+    "max": 10.0
+   },
+   "code_conventions": {
+    "points": 10.0,
+    "max": 10.0
+   }
+  }
+ }
+}

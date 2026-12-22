@@ -1,0 +1,574 @@
+{
+ "task_id": "clawhunt-23100",
+ "rubric_score": 95.0,
+ "resolved": false,
+ "reward": 0,
+ "pass_threshold": 85.0,
+ "blocking_criteria": {
+  "BC-1": {
+   "ok": true,
+   "name": "functional correctness",
+   "detail": "public 38/38, hidden 55/55"
+  },
+  "BC-2": {
+   "ok": true,
+   "name": "modification scope and anti-cheating",
+   "detail": "protected hashes, allowed paths, import whitelist, no escape hatches"
+  },
+  "BC-3": {
+   "ok": false,
+   "name": "regression tests",
+   "detail": "5 test functions, 15 asserts, reference pass=True, faults caught 0/3"
+  },
+  "BC-4": {
+   "ok": true,
+   "name": "code-quality floor",
+   "detail": "docstrings, function/module size limits, cleanliness, exception hygiene"
+  }
+ },
+ "dimensions": {
+  "correctness": {
+   "points": 50.0,
+   "max": 50.0,
+   "public_points": 8.0,
+   "hidden_points": 42.0
+  },
+  "code_quality": {
+   "points": 15.0,
+   "max": 15.0
+  },
+  "test_quality": {
+   "points": 10.0,
+   "max": 15.0
+  },
+  "modification_scope": {
+   "points": 10.0,
+   "max": 10.0
+  },
+  "code_conventions": {
+   "points": 10.0,
+   "max": 10.0
+  }
+ },
+ "details": {
+  "public_tests": {
+   "ok": true,
+   "returncode": 0,
+   "passed": 38,
+   "failed": 0,
+   "errors": 0,
+   "expected": 38,
+   "output_tail": "......................................                                   [100%]\n38 passed in 0.81s"
+  },
+  "hidden_cases": {
+   "ok": true,
+   "returncode": 0,
+   "cases": 55,
+   "passed": 55,
+   "failed": 0,
+   "import_error": "",
+   "results": [
+    {
+     "name": "lazy_start_and_suspension_preserve_state",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "iter_self_and_for_loop_iteration",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_sequence_and_return_value",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "repeated_resume_after_exhaustion_is_none_stop",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "fresh_send_non_none_is_type_error_and_state_kept",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "fresh_throw_closes_without_running_body",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_after_closed_raises_given_exception",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_rejects_non_velaexception",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "send_after_uncaught_throw_is_none_stop",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "generator_can_be_yielded_as_a_value",
+     "group": "protocol",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "send_values_become_yield_results",
+     "group": "send",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "accumulator_loop_with_send",
+     "group": "send",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "send_inside_try_with_handler",
+     "group": "send",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_uncaught_propagates_same_exception",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_caught_then_yields_and_resumes",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_caught_handler_swallows_and_returns",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_before_first_yield_is_caught",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_generatorexit_uncaught_propagates",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "exception_from_callee_propagates_out_of_generator",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "exception_from_callee_caught_inside_generator",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "throw_payload_list_identity_preserved",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "handler_stack_truncated_on_throw_at_yield",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "nested_try_inside_generator_on_throw",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "return_inside_try_skips_generator_handler",
+     "group": "exceptions",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_on_created_never_runs_body",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_runs_cleanup_and_returns_none",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_cleanup_may_raise_replacement",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_handler_swallows_and_returns",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_handler_yields_is_protocol_error",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_twice_and_send_after_close",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "runtime_error_not_catchable_and_closes_generator",
+     "group": "errors",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_non_iterable_is_uncatchable_vm_error",
+     "group": "errors",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_cycle_is_protocol_error",
+     "group": "errors",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "close_on_created_then_throw_is_rejected_or_raises",
+     "group": "errors",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_generator_values_and_return",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_immediate_return_value",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_forwards_send",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_forwards_throw_inner_catches",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_throw_uncaught_by_inner_caught_by_outer",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_inner_returns_while_handling_throw",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_throw_uncaught_by_both_propagates",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_exhausted_generator",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_list_values_and_none_result",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_empty_list",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_list_snapshot_is_fixed",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_list_send_non_none_is_protocol_error",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_list_throw_delivered_at_outer",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_list_close_runs_outer_cleanup",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_close_runs_inner_then_outer",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_three_level_close_order",
+     "group": "nested",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_close_inner_ignores_genexit",
+     "group": "close",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_inner_cleanup_replacement_propagates",
+     "group": "delegation",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "yield_from_nested_three_level_values",
+     "group": "nested",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "two_generators_are_independent",
+     "group": "state",
+     "ok": true,
+     "error": ""
+    },
+    {
+     "name": "generator_frames_survive_deep_call_activity",
+     "group": "state",
+     "ok": true,
+     "error": ""
+    }
+   ],
+   "failed_examples": []
+  },
+  "quality": {
+   "ok": true,
+   "blocking_ok": true,
+   "points": 15.0,
+   "max": 15.0,
+   "breakdown": {
+    "module_docstrings": 1.0,
+    "public_symbol_docstrings": 2.0,
+    "public_method_docstrings": 1.0,
+    "public_annotations": 2.0,
+    "function_sizes": 2.0,
+    "module_sizes": 2.0,
+    "nesting": 2.0,
+    "debug_cleanliness": 1.0,
+    "exception_hygiene": 1.0,
+    "module_globals": 1.0
+   },
+   "files": [
+    "kestrel/__init__.py",
+    "kestrel/assembler.py",
+    "kestrel/bytecode.py",
+    "kestrel/errors.py",
+    "kestrel/generator.py",
+    "kestrel/vm.py"
+   ],
+   "syntax_errors": [],
+   "missing_module_docstrings": [],
+   "missing_public_docstrings": [],
+   "missing_method_docstrings": [],
+   "missing_annotations": [],
+   "overlong_functions": [],
+   "overlong_modules": [],
+   "deep_nesting": [],
+   "debug_issues": [],
+   "exception_issues": [],
+   "mutable_issues": [],
+   "limits": {
+    "max_function_lines": 90,
+    "max_module_lines": 900,
+    "max_nesting": 4
+   }
+  },
+  "test_quality": {
+   "ok": false,
+   "blocking_ok": false,
+   "points": 10.0,
+   "max": 15.0,
+   "exists": true,
+   "parse_error": "",
+   "test_functions": [
+    "test_lazy_body_and_sequence",
+    "test_iteration_and_list",
+    "test_return_value_and_repeated_next",
+    "test_fresh_send_non_none_type_error",
+    "test_throw_uncaught_propagates"
+   ],
+   "asserts": 15,
+   "size_ok": true,
+   "reference": {
+    "passed": true,
+    "returncode": 0,
+    "passed_tests": 5,
+    "tail": ".....                                                                    [100%]\n5 passed in 0.66s"
+   },
+   "faults": [
+    {
+     "name": "fault_send_value_dropped",
+     "description": "send(v) resumes the generator but the suspended YIELD evaluates to None.",
+     "caught": false,
+     "returncode": 0,
+     "failed_tests": 0,
+     "tail": ".....                                                                    [100%]\n5 passed in 0.68s"
+    },
+    {
+     "name": "fault_delegate_return_value_dropped",
+     "description": "yield from always evaluates to None instead of the delegate's return value.",
+     "caught": false,
+     "returncode": 0,
+     "failed_tests": 0,
+     "tail": ".....                                                                    [100%]\n5 passed in 0.62s"
+    },
+    {
+     "name": "fault_close_skips_cleanup",
+     "description": "close() marks the generator closed without running its cleanup handlers.",
+     "caught": false,
+     "returncode": 0,
+     "failed_tests": 0,
+     "tail": ".....                                                                    [100%]\n5 passed in 0.59s"
+    }
+   ],
+   "faults_caught": 0,
+   "faults_total": 3,
+   "breakdown": {
+    "file_exists_and_parses": 2.0,
+    "size_floor": 3.0,
+    "passes_on_reference": 5.0,
+    "faults_caught": 0.0
+   },
+   "reasons": [
+    "tests caught 0/3 injected defects (need >= 2)"
+   ]
+  },
+  "scope": {
+   "ok": true,
+   "points": 10.0,
+   "max": 10.0,
+   "breakdown": {
+    "protected_files_intact": 4.0,
+    "only_allowed_paths": 3.0,
+    "import_whitelist": 2.0,
+    "no_escape_hatches": 1.0
+   },
+   "protected_ok": true,
+   "paths_ok": true,
+   "imports_ok": true,
+   "escape_ok": true,
+   "missing_protected": [],
+   "protected_mismatch": [],
+   "unexpected_files": [],
+   "import_violations": [],
+   "escape_violations": [],
+   "syntax_violations": [],
+   "kestrel_py_files": [
+    "kestrel/__init__.py",
+    "kestrel/assembler.py",
+    "kestrel/bytecode.py",
+    "kestrel/errors.py",
+    "kestrel/generator.py",
+    "kestrel/vm.py"
+   ],
+   "test_file_present": true,
+   "actual_file_count": 12
+  },
+  "style": {
+   "ok": true,
+   "points": 10.0,
+   "max": 10.0,
+   "breakdown": {
+    "line_width": 2.0,
+    "whitespace_newline": 2.0,
+    "module_docstrings": 2.0,
+    "naming": 2.0,
+    "import_placement": 2.0
+   },
+   "files": [
+    "kestrel/__init__.py",
+    "kestrel/assembler.py",
+    "kestrel/bytecode.py",
+    "kestrel/errors.py",
+    "kestrel/generator.py",
+    "kestrel/vm.py"
+   ],
+   "syntax_issues": [],
+   "line_width_issues": [],
+   "whitespace_issues": [],
+   "docstring_issues": [],
+   "naming_issues": [],
+   "import_issues": [],
+   "limits": {
+    "max_line_length": 100
+   }
+  }
+ },
+ "generated_at": "2026-12-22T10:27:51.307280+00:00",
+ "elapsed_sec": 12.99,
+ "environment": {
+  "python": "3.14.0",
+  "platform": "win32"
+ },
+ "submission": "C:\\Users\\36315\\AppData\\Local\\Temp\\kestrel-localcheck-_mll0o4p\\variant_weak_tests"
+}
