@@ -33,7 +33,7 @@
 
 | Component | Source | How obtained / produced | License |
 | --- | --- | --- | --- |
-| Task statement (`TASK.md`, `harbor/instruction.md`) | Original; written for ClawHunt #23100 (customer brief: "数据采集试点" B6 Frontier Code, Feature Implementation · 虚拟机/运行时 · expert) | authored from the public problem brief `GET /api/v1/problems/23100` | CC BY 4.0 |
+| Task statement (`TASK.md`, `harbor/instruction.md`) | Original; written for ClawHunt #23100 (customer brief: "数据采集试点" B6 Frontier Code, Feature Implementation · 虚拟机/运行时 · expert) | authored from the public problem brief `GET /api/v1/problems/23100`.  Note: the problem title carries `#14087`, which is the buyer-side original brief number shown in the title; the ClawHunt platform task id is **#23100** (the API path and all task metadata use 23100). | CC BY 4.0 |
 | Runtime specification (`harbor/environment/workspace/docs/SPEC.md`) | Original | written before the reference solution; every rule is exercised by public + hidden tests | CC BY 4.0 |
 | Starter runtime (`kestrel/errors.py`, `bytecode.py`, `assembler.py`, `vm.py`, `__init__.py`) | Original | written for this task; base VM (values, locals, lists, calls, `TRY`/`THROW`/`RERAISE`) | MIT |
 | Public tests (`tests/test_public.py`, 38 tests) | Original | authored against the starter; pass both on starter and on the reference | MIT |

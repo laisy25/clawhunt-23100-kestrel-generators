@@ -1,6 +1,8 @@
 # ClawHunt #23100 · Kestrel VM 生成器与委托运行时（虚拟机/运行时 · Feature Implementation · 专家）题包
 
 > 客户代发「数据采集试点」B6 Frontier Code 高难代码题。一单交一件：**一道完整的题**（任务 / 环境 / 参考解 / Rubric / Blocking Criteria / 强模型试做 / 来源授权），不是业务系统。
+>
+> 说明：任务标题中的 `#14087` 是客户原始需求编号；ClawHunt 平台任务号为 **#23100**（API 路径、交付编号与本文档均用 23100）。
 
 **一句话选题**：在自研栈式字节码虚拟机 **Kestrel**（38 项公开测试、`TRY`/`THROW` 异常系统、无生成器）上实现**生成器运行时**——`YIELD` 挂起/恢复、`send`/`throw`/`close` 协议、`yield from` 对生成器与列表的委托、以及异常与清理的交互；交付 Harbor 1.4 题包、100 分可执行 Rubric、4 条 Blocking Criteria、55 例隐藏验收、3 个注入缺陷与强模型试做判分。
 
