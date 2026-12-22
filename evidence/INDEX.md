@@ -44,7 +44,7 @@ python scripts/make_sha256sums.py     # SHA256SUMS + evidence/MANIFEST.sha256
 | `summary.json` | One-line summary of every workspace verdict above |
 | `model_trial/prompt.md` | Exact prompt given to both trial subagents |
 | `model_trial/README.md` | Map of the trial artifacts |
-| `model_trial/run-A-aborted/` | Aborted trial: raw `submission/` (scored copy), `trial.diff`, `changed_files.json`, `verifier_result.json` (85.00, BC-3 fail, reward 0), `verifier_summary.txt`, `provenance.txt`, `baseline_drift/` (two starter files revised after the copy, kept for transparency), `reward/reward.txt` (0) |
+| `model_trial/run-A-aborted/` | Aborted trial: raw `submission/` (scored copy), `trial.diff`, `changed_files.json`, `verifier_result.json` (85.00, BC-3 fail, reward 0), `verifier_summary.txt`, `bc3_evidence.txt` (the BC-3/test-quality record proving the "no tests" penalty), `provenance.txt`, `baseline_drift/` (two starter files revised after the copy, kept for transparency), `reward/reward.txt` (0) |
 | `model_trial/run-B/` | Completed trial: `submission/` (27-test regression suite + working runtime), `trial.diff`, `changed_files.json`, `verifier_result.json` (**100.00, resolved=true, reward=1**), `verifier_summary.txt`, `provenance.txt`, `reward/reward.txt` (1) |
 | `model_trial/report-A.md` | States honestly that run A produced no closing report |
 | `model_trial/report-B.md` | The model's closing report (verbatim) + verifier cross-check |

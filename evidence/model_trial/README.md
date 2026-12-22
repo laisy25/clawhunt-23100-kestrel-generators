@@ -25,7 +25,10 @@ Each run directory contains:
   SHA-256 of every submission file and scoring artifact, honest caveats;
 * `reward/reward.txt` — the verifier's `reward.txt` for the run;
 * (run A only) `baseline_drift/` — the two protected files that were revised
-  after the run-A workspace had been copied, kept for verification.
+  after the run-A workspace had been copied, kept for verification;
+* (run A only) `bc3_evidence.txt` — the BC-3 / test-quality record showing the
+  "no regression tests" penalty that kept the correct implementation at 85.00
+  and reward 0.
 
 `prompt.md` at this level is the exact prompt given to the trial subagents.
 `report-A.md` and `report-B.md` hold the model's own report when one exists

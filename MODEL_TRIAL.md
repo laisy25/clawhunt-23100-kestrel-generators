@@ -26,6 +26,15 @@ filesystem boundary; the harness does not expose per-request API request ids or
 exact model build strings, so none are claimed; both runs are single attempts
 of one model family.
 
+**Model tier.**  The harness session context identifies coding agents in this
+environment as `deepseek-v4.1-flash-agent`; it is the strongest agentic model
+available on this machine's gateway and the same model family used for the
+other B6 model trials and calibration runs recorded in `evidence/`.  No
+external leaderboard rank or benchmark score is claimed for it (none was
+available offline), and no second model family could be run here for a
+cross-model comparison.  The trials should be read as "a mainstream strong
+coding agent in this environment", with the limitations stated above.
+
 ## 2. Run A — aborted before writing tests (85.00 / 100, reward 0)
 
 **What happened.** The subagent started at 18:08:14 and at about 18:24 the
@@ -60,7 +69,8 @@ the documented behaviour rather than the reference's internal shape.  (b) The
 task is not "just write a yield": the model did not get to the required
 regression tests within ~15 minutes before the harness failure, and under the
 package's rubric an untested solution is not resolved — BC-3 caught exactly
-that (85.00 with BC-3 fail → reward 0).
+that (85.00 with BC-3 fail → reward 0; the exact BC-3/test-quality record is
+quoted in `run-A-aborted/bc3_evidence.txt`).
 
 **Honest caveat — baseline drift.** The run-A workspace was copied at 18:08,
 before two final edits to the starter: a wording/examples revision of

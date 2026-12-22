@@ -1,0 +1,35 @@
+Trial run A (aborted) — BC-3 (regression tests) trigger evidence
+================================================================
+
+Source: evidence/model_trial/run-A-aborted/verifier_result.json
+(rubric_score 85.0, resolved false, reward 0; 38/38 public, 55/55 hidden,
+code_quality 15/15, modification_scope 10/10, code_conventions 10/10)
+
+blocking_criteria["BC-3"]:
+{
+ "ok": false,
+ "name": "regression tests",
+ "detail": "0 test functions, 0 asserts, reference pass=False, faults caught 0/3"
+}
+
+details.test_quality:
+{
+ "exists": false,
+ "test_functions": [],
+ "asserts": 0,
+ "size_ok": false,
+ "reference": {"passed": false, "returncode": null, "tail": ""},
+ "faults_caught": 0,
+ "reasons": ["tests/test_generators.py does not exist"],
+ "breakdown": {},
+ "points": 0.0
+}
+
+Interpretation: the trial workspace contained no tests/test_generators.py (the
+subagent was interrupted before writing one).  The test-quality dimension
+therefore scored 0/15 and BC-3 failed, so the run is not resolved despite a
+fully correct implementation (38/38 public + 55/55 hidden = 50/50 correctness).
+The same verifier gives a reference workspace with tests 100.00 and
+resolved=true (evidence/verifier_reference.json), and a weak-test workspace
+(5 tests, 15 asserts, 0/3 defects caught) 95.00 with BC-3 fail
+(evidence/verifier_weak_tests.json).

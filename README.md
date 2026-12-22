@@ -150,7 +150,7 @@ python scripts/make_sha256sums.py
 
 * 仓库：https://github.com/laisy25/clawhunt-23100-kestrel-generators （public）
 * 版本：tag **`v1.0`** 指向最终交付提交（含本 README 与全部校验和）；提交哈希用 `git ls-remote --tags <repo>` 或 `git rev-parse v1.0^{commit}` 查询
-* `SHA256SUMS` 覆盖全部 121 个交付文件；`evidence/MANIFEST.sha256` 覆盖全部 evidence 文件；`harbor/tests/verifier/manifest.json` 锁定 starter 基线与 5 个受保护文件
+* `SHA256SUMS` 覆盖全部 122 个交付文件；`evidence/MANIFEST.sha256` 覆盖全部 64 个 evidence 文件；`harbor/tests/verifier/manifest.json` 锁定 starter 基线与 5 个受保护文件
 * 复现命令：`python -m pytest -q && python scripts/run_local_check.py && python identify.py --check`
 
 ## 含 / 不含（交付边界）
